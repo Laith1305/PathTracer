@@ -6,12 +6,12 @@ Ray Camera::GetRay(const glm::vec2& uv) const
 {
     Ray ray;
 
-    ray.origin = m_eye;
+    ray.m_origin = m_eye;
 
     const glm::vec3 target = m_lowerLeft
         + (uv.x * m_horizontal)
         + (uv.y * m_vertical);
-    ray.direction = glm::normalize(target - ray.origin);
+    ray.m_direction = glm::normalize(target - ray.m_origin);
 
     return ray;
 }
