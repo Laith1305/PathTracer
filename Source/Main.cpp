@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "FrameBuffer.h"
+#include "Plane.h"
 #include "Scene.h"
 #include "Camera.h"
 #include "Sphere.h"
@@ -25,39 +26,32 @@ int main(int argc, char* argv[])
 
     Scene scene;
 
-    // Ground sphere (creates a horizon/floor beneath the scene)
+    // Green sphere on the left (extends below y = -1 so the plane clips its bottom)
     scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 0.0f, -101.0f, -5.0f },
-        100.0f,
-        glm::vec3{ 0.35f, 0.45f, 0.35f }
-    ));
-
-    // Farther green sphere (partially behind the red sphere on the right)
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 1.4f, 0.4f, -7.0f },
+        glm::vec3{ -1.5f, 0.0f, -6.5f },
         1.5f,
-        glm::vec3{ 0.2f, 0.85f, 0.3f }
+        glm::vec3{ 0, 1, 0 }
     ));
 
-    // Center red sphere (mid-ground)
+    // Red sphere in the center (overlaps in front of the green sphere)
     scene.AddObject(std::make_unique<Sphere>(
         glm::vec3{ 0.0f, 0.0f, -5.0f },
-        1.0f,
-        glm::vec3{ 1.0f, 0.2f, 0.2f }
+        0.85f,
+        glm::vec3{ 1, 0, 0 }
     ));
 
-    // Closer blue sphere (overlaps in front of the red sphere on the left)
+    // Blue sphere on the right (closer to the camera, sitting above the plane)
     scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -0.75f, -0.25f, -3.8f },
-        0.65f,
-        glm::vec3{ 0.2f, 0.4f, 1.0f }
+        glm::vec3{ 1.5f, 0.0f, -3.5f },
+        0.95f,
+        glm::vec3{ 0, 0, 1 }
     ));
 
-    // Small yellow accent sphere (upper left)
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -2.2f, 1.2f, -6.5f },
-        0.7f,
-        glm::vec3{ 1.0f, 0.85f, 0.1f }
+    // Cyan ground plane
+    scene.AddObject(std::make_unique<Plane>(
+        glm::vec3{ 0, -1, 0 },
+        glm::vec3{ 0, 1, 0 },
+        glm::vec3{ 0, 1, 1 }
     ));
 
     bool quit = false;
