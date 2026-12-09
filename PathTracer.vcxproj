@@ -167,6 +167,7 @@
     <ClCompile Include="Source\FrameBuffer.cpp" />
     <ClCompile Include="Source\Intersection.cpp" />
     <ClCompile Include="Source\Main.cpp" />
+    <ClCompile Include="Source\Material.cpp" />
     <ClCompile Include="Source\Plane.cpp" />
     <ClCompile Include="Source\Ray.cpp" />
     <ClCompile Include="Source\Renderer.cpp" />
@@ -177,8 +178,10 @@
     <ClInclude Include="Source\Camera.h" />
     <ClInclude Include="Source\FrameBuffer.h" />
     <ClInclude Include="Source\Intersection.h" />
+    <ClInclude Include="Source\Material.h" />
     <ClInclude Include="Source\Object.h" />
     <ClInclude Include="Source\Plane.h" />
+    <ClInclude Include="Source\Random.h" />
     <ClInclude Include="Source\Ray.h" />
     <ClInclude Include="Source\Renderer.h" />
     <ClInclude Include="Source\Scene.h" />

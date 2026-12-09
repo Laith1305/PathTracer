@@ -1,8 +1,10 @@
 #include "Renderer.h"
 #include "FrameBuffer.h"
 #include "Plane.h"
+#include "Material.h"
 #include "Scene.h"
 #include "Camera.h"
+#include "Random.h"
 #include "Sphere.h"
 
 #include <glm/glm.hpp>
@@ -23,36 +25,40 @@ int main(int argc, char* argv[])
 
     FrameBuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
     Camera camera(static_cast<float>(WIDTH) / static_cast<float>(HEIGHT));
+	camera.SetView(glm::vec3{ 0.0f, 1.0f, 5.0f }, glm::vec3{ 0.0f, 0.0f, -1.0f });
 
+    
     Scene scene;
+	scene.SetSkyColor(glm::vec3{ 0.5f, 0.7f, 1.0f }, glm::vec3{ 0.1f, 0.2f, 0.5f });
 
-    // Green sphere on the left (extends below y = -1 so the plane clips its bottom)
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -1.5f, 0.0f, -6.5f },
-        1.5f,
-        glm::vec3{ 0, 1, 0 }
-    ));
+    // Create materials
+    std::shared_ptr<Material> red_material = std::make_shared<Lambertian>(glm::vec3{ 1.0f, 0.2f, 0.2f });
+    std::shared_ptr<Material> green_material = std::make_shared<Lambertian>(glm::vec3{ 0.2f, 0.8f, 0.2f });
+    std::shared_ptr<Material> blue_material = std::make_shared<Lambertian>(glm::vec3{ 0.2f, 0.3f, 1.0f });
+    std::shared_ptr<Material> white_material = std::make_shared<Lambertian>(glm::vec3{ 0.8f, 0.8f, 0.8f });
+    std::shared_ptr<Material> mirror_metal = std::make_shared<Metal>(glm::vec3{ 0.95f, 0.95f, 0.95f }, 0.0f);
+    std::shared_ptr<Material> fuzzy_metal = std::make_shared<Metal>(glm::vec3{ 0.85f, 0.75f, 0.4f }, 0.35f);
 
-    // Red sphere in the center (overlaps in front of the green sphere)
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 0.0f, 0.0f, -5.0f },
-        0.85f,
-        glm::vec3{ 1, 0, 0 }
-    ));
+    // Add scene objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 0.0f, -5.0f }, 1.0f, mirror_metal));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -2.0f, 0.0f, -7.0f }, 2.0f, red_material));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2.0f, 0.0f, -3.5f }, 0.9f, fuzzy_metal));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -1.2f, -0.5f, -3.2f }, 0.5f, blue_material));
+    scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0.0f, -1.0f, 0.0f }, glm::vec3{ 0.0f, 1.0f, 0.0f }, white_material));
 
-    // Blue sphere on the right (closer to the camera, sitting above the plane)
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ 1.5f, 0.0f, -3.5f },
-        0.95f,
-        glm::vec3{ 0, 0, 1 }
-    ));
+	std::shared_ptr<Material> materials[] = { red_material, green_material, blue_material, white_material, mirror_metal, fuzzy_metal };
 
-    // Cyan ground plane
-    scene.AddObject(std::make_unique<Plane>(
-        glm::vec3{ 0, -1, 0 },
-        glm::vec3{ 0, 1, 0 },
-        glm::vec3{ 0, 1, 1 }
-    ));
+
+	for (size_t i = 0; i < 10; ++i)
+	{
+		float x = Random::GetReal(-5.0f, 5.0f);
+		float y = Random::GetReal(-1.0f, 1.0f);
+		float z = Random::GetReal(-10.0f, -1.0f);
+		float radius = Random::GetReal(0.2f, 1.0f);
+		scene.AddObject(std::make_unique<Sphere>(glm::vec3{ x, y, z }, radius, materials[Random::GetInt(0, 6)]));
+	}
+
+	scene.Render(framebuffer, camera, 50);
 
     bool quit = false;
 
