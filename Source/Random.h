@@ -11,14 +11,12 @@ namespace Random
 		return generator;
 	}
 
-	// Returns a random float in [0.0f, 1.0f)
 	inline float GetReal()
 	{
 		thread_local std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
 		return distribution(Generator());
 	}
 
-	// Returns a random float in [min, max)
 	inline float GetReal(float min, float max)
 	{
 		return min + (max - min) * GetReal();
@@ -30,7 +28,6 @@ namespace Random
 		return distribution(Generator());
 	}
 
-	// Returns a random point inside the unit sphere
 	inline glm::vec3 InUnitSphere()
 	{
 		while (true)
@@ -46,12 +43,11 @@ namespace Random
 				return point;
 		}
 	}
-	inline float GetFloat()
+	inline float GetFloat(float min, float max)
 	{
-		return GetReal();
+		return GetReal(min, max);
 	}
 
-	// Returns a random unit vector on the surface of the unit sphere
 	inline glm::vec3 OnUnitSphere()
 	{
 		return glm::normalize(InUnitSphere());

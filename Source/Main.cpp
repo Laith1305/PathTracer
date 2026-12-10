@@ -1,19 +1,24 @@
+#define GLM_ENABLE_EXPERIMENTAL
+
 #include "Renderer.h"
 #include "FrameBuffer.h"
-#include "Plane.h"
-#include "Material.h"
 #include "Scene.h"
 #include "Camera.h"
-#include "Random.h"
 #include "Sphere.h"
+#include "Plane.h"
+#include "Material.h"
+#include "Random.h"
 
 #include <glm/glm.hpp>
+#include <glm/gtx/color_space.hpp>
 #include <memory>
 
 int main(int argc, char* argv[])
 {
-    constexpr int WIDTH = 800;
-    constexpr int HEIGHT = 600;
+   
+    constexpr int WIDTH = 1200;
+    constexpr int HEIGHT = 675;
+    constexpr size_t SAMPLES = 5;
 
     Renderer renderer;
 
@@ -24,44 +29,77 @@ int main(int argc, char* argv[])
     }
 
     FrameBuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
-    Camera camera(static_cast<float>(WIDTH) / static_cast<float>(HEIGHT));
-	camera.SetView(glm::vec3{ 0.0f, 1.0f, 5.0f }, glm::vec3{ 0.0f, 0.0f, -1.0f });
 
-    
+    const float aspectRatio = static_cast<float>(WIDTH) / static_cast<float>(HEIGHT);
+    Camera camera;
+    camera.SetView(glm::vec3{ 13.0f, 2.0f, 3.0f }, glm::vec3{ 0.0f, 0.0f, 0.0f });
+
     Scene scene;
-	scene.SetSkyColor(glm::vec3{ 0.5f, 0.7f, 1.0f }, glm::vec3{ 0.1f, 0.2f, 0.5f });
 
-    // Create materials
-    std::shared_ptr<Material> red_material = std::make_shared<Lambertian>(glm::vec3{ 1.0f, 0.2f, 0.2f });
-    std::shared_ptr<Material> green_material = std::make_shared<Lambertian>(glm::vec3{ 0.2f, 0.8f, 0.2f });
-    std::shared_ptr<Material> blue_material = std::make_shared<Lambertian>(glm::vec3{ 0.2f, 0.3f, 1.0f });
-    std::shared_ptr<Material> white_material = std::make_shared<Lambertian>(glm::vec3{ 0.8f, 0.8f, 0.8f });
-    std::shared_ptr<Material> mirror_metal = std::make_shared<Metal>(glm::vec3{ 0.95f, 0.95f, 0.95f }, 0.0f);
-    std::shared_ptr<Material> fuzzy_metal = std::make_shared<Metal>(glm::vec3{ 0.85f, 0.75f, 0.4f }, 0.35f);
+    auto groundMaterial = std::make_shared<Lambertian>(glm::vec3{ 0.5f, 0.5f, 0.5f });
+    scene.AddObject(std::make_unique<Plane>(
+        glm::vec3{ 0.0f, 0.0f, 0.0f },
+        glm::vec3{ 0.0f, 1.0f, 0.0f },
+        groundMaterial
+    ));
 
-    // Add scene objects
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 0.0f, -5.0f }, 1.0f, mirror_metal));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -2.0f, 0.0f, -7.0f }, 2.0f, red_material));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2.0f, 0.0f, -3.5f }, 0.9f, fuzzy_metal));
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -1.2f, -0.5f, -3.2f }, 0.5f, blue_material));
-    scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0.0f, -1.0f, 0.0f }, glm::vec3{ 0.0f, 1.0f, 0.0f }, white_material));
+   
+    for (int a = -11; a < 11; a++)
+    {
+        for (int b = -11; b < 11; b++)
+        {
+            glm::vec3 position{ a + 0.9f * Random::GetFloat(0.0f, 1.0f), 0.2f, b + 0.9f * Random::GetFloat(0.0f, 1.0f) };
+            glm::vec3 largeSpherePosition{ 4.0f, 0.2f, 0.0f };
 
-	std::shared_ptr<Material> materials[] = { red_material, green_material, blue_material, white_material, mirror_metal, fuzzy_metal };
+            if (glm::length(position - largeSpherePosition) > 0.9f)
+            {
+                std::shared_ptr<Material> sphereMaterial;
 
+                float chooseMaterial = Random::GetFloat(0.0f, 1.0f);
+                if (chooseMaterial < 0.7f)
+                {
+                    glm::vec3 albedo = glm::rgbColor(glm::vec3{ Random::GetFloat(0.0f, 360.0f), 1.0f, 1.0f });
+                    sphereMaterial = std::make_shared<Lambertian>(albedo);
+                }
+                else if (chooseMaterial < 0.85f)
+                {
+                    glm::vec3 albedo{
+                        Random::GetFloat(0.5f, 1.0f),
+                        Random::GetFloat(0.5f, 1.0f),
+                        Random::GetFloat(0.5f, 1.0f)
+                    };
+                    float fuzz = Random::GetFloat(0.0f, 0.5f);
+                    sphereMaterial = std::make_shared<Metal>(albedo, fuzz);
+                }
+                else if (chooseMaterial < 0.9f)
+                {
+                    glm::vec3 albedo = glm::rgbColor(glm::vec3{ Random::GetFloat(0.0f, 360.0f), 1.0f, 1.0f });
+                    sphereMaterial = std::make_shared<Dielectric>(albedo, 1.5f);
+                }
+                else
+                {
+                    glm::vec3 albedo = glm::rgbColor(glm::vec3{ Random::GetFloat(0.0f, 360.0f), 1.0f, 1.0f });
+                    sphereMaterial = std::make_shared<Emissive>(albedo, Random::GetFloat(2.0f, 5.0f));
+                }
 
-	for (size_t i = 0; i < 10; ++i)
-	{
-		float x = Random::GetReal(-5.0f, 5.0f);
-		float y = Random::GetReal(-1.0f, 1.0f);
-		float z = Random::GetReal(-10.0f, -1.0f);
-		float radius = Random::GetReal(0.2f, 1.0f);
-		scene.AddObject(std::make_unique<Sphere>(glm::vec3{ x, y, z }, radius, materials[Random::GetInt(0, 6)]));
-	}
+                scene.AddObject(std::make_unique<Sphere>(position, 0.2f, sphereMaterial));
+            }
+        }
+    }
 
-	scene.Render(framebuffer, camera, 50);
+    auto material1 = std::make_shared<Dielectric>(glm::vec3{ 1.0f, 1.0f, 1.0f }, 1.5f);
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 1.0f, 0.0f }, 1.0f, material1));
+
+    auto material2 = std::make_shared<Lambertian>(glm::vec3{ 0.4f, 0.2f, 0.1f });
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -4.0f, 1.0f, 0.0f }, 1.0f, material2));
+
+    auto material3 = std::make_shared<Metal>(glm::vec3{ 0.7f, 0.6f, 0.5f }, 0.0f);
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 4.0f, 1.0f, 0.0f }, 1.0f, material3));
+
+    scene.Render(framebuffer, camera, SAMPLES);
+    framebuffer.Update();
 
     bool quit = false;
-
     while (!quit)
     {
         SDL_Event event;
@@ -79,16 +117,6 @@ int main(int argc, char* argv[])
         if (quit)
             break;
 
-        // Clear the framebuffer to black.
-        framebuffer.Clear();
-
-        // Render the scene into the framebuffer.
-        scene.Render(framebuffer, camera);
-
-        // Upload the pixel data to the SDL texture.
-        framebuffer.Update();
-
-        // Display the framebuffer texture.
         renderer.Present(framebuffer.GetTexture());
     }
 

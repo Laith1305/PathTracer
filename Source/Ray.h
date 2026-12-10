@@ -20,6 +20,7 @@ private:
 
 struct HitRecord
 {
+	glm::vec3 color{ 0 };
 	glm::vec3 point{ 0 };
 	glm::vec3 normal{ 0 };
 	float t{ 0 };

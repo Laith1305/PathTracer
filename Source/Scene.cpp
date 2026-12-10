@@ -15,10 +15,9 @@ void Scene::Render(FrameBuffer& framebuffer, Camera& camera, int numSamples)
 			for (int i = 0; i < numSamples; i++)
 			{
 
-				glm::vec2 offset{ Random::GetFloat(), Random::GetFloat() };
-				// Replace Random::GetReal() with your existing random float [0, 1) call if named differently.
-				float u = (x + Random::GetReal()) / framebuffer.GetWidth();
-				float v = 1.0f - ((y + Random::GetReal()) / framebuffer.GetHeight());
+				glm::vec2 offset{ Random::GetFloat(0.0f, 1.0f), Random::GetFloat(0.0f, 1.0f) };
+				float u = (x + Random::GetReal(0.0f, 1.0f)) / framebuffer.GetWidth();
+				float v = 1.0f - ((y + Random::GetReal(0.0f, 1.0f)) / framebuffer.GetHeight());
 				glm::vec2 uv{ u, v };
 
 				Ray ray = camera.GetRay(uv);
@@ -40,7 +39,6 @@ glm::vec3 Scene::Trace(const Ray& ray, int depth)
 {
 	if (depth == 0) return { 0.0f, 0.0f, 0.0f };
 
-	// Find the closest object intersected by this ray.
 	HitRecord record;
 	bool hit = false;
 	float closest = std::numeric_limits<float>::infinity();
@@ -54,7 +52,6 @@ glm::vec3 Scene::Trace(const Ray& ray, int depth)
 		}
 	}
 
-	// Scatter the ray using the hit surface's material.
 	if (hit)
 	{
 		glm::vec3 attenuation;
