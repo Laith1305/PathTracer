@@ -35,6 +35,11 @@ void FrameBuffer::Clear(const glm::vec3& color)
 
 void FrameBuffer::SetPixel(int x, int y, const glm::vec3& color)
 {
+
+    glm::vec3 clamped = glm::clamp(color, 0.0f, 1.0f);
+    uint8_t r = static_cast<uint8_t>(clamped.r * 255.0f);
+    uint8_t g = static_cast<uint8_t>(clamped.g * 255.0f);
+    uint8_t b = static_cast<uint8_t>(clamped.b * 255.0f);
     if (x < 0 || x >= m_width || y < 0 || y >= m_height)
         return;
 

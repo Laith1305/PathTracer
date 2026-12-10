@@ -5,6 +5,10 @@
 #include <vector>
 #include <memory>
 
+struct Ray;
+class FrameBuffer;
+class Camera;
+
 class Scene
 {
 public:
@@ -19,6 +23,7 @@ public:
 private:
 	glm::vec3 Trace(const Ray& ray, int depth);
 	glm::vec3 GetSkyColor(const Ray& ray) const;
+	glm::vec3 Trace(const Ray& ray, size_t depth);
 
 private:
 	glm::vec3 m_skyTop{ 0.5f, 0.7f, 1.0f };

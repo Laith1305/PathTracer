@@ -18,7 +18,7 @@ int main(int argc, char* argv[])
    
     constexpr int WIDTH = 1200;
     constexpr int HEIGHT = 675;
-    constexpr size_t SAMPLES = 5;
+    constexpr size_t SAMPLES = 150;
 
     Renderer renderer;
 
@@ -68,7 +68,7 @@ int main(int argc, char* argv[])
                         Random::GetFloat(0.5f, 1.0f),
                         Random::GetFloat(0.5f, 1.0f)
                     };
-                    float fuzz = Random::GetFloat(0.0f, 0.5f);
+                    float fuzz = 0.0f;
                     sphereMaterial = std::make_shared<Metal>(albedo, fuzz);
                 }
                 else if (chooseMaterial < 0.9f)
@@ -87,15 +87,35 @@ int main(int argc, char* argv[])
         }
     }
 
-    auto material1 = std::make_shared<Dielectric>(glm::vec3{ 1.0f, 1.0f, 1.0f }, 1.5f);
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 1.0f, 0.0f }, 1.0f, material1));
+    // Create dielectric materials (different IORs)
+    auto glassMaterial = std::make_shared<Dielectric>(glm::vec3{ 1.0f, 1.0f, 1.0f }, 1.5f);
+    auto tintedGlassMaterial = std::make_shared<Dielectric>(glm::vec3{ 0.5f, 0.8f, 1.0f }, 1.33f);
 
-    auto material2 = std::make_shared<Lambertian>(glm::vec3{ 0.4f, 0.2f, 0.1f });
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -4.0f, 1.0f, 0.0f }, 1.0f, material2));
+    // Create emissive materials (different colors and intensities)
+    auto whiteLightMaterial = std::make_shared<Emissive>(glm::vec3{ 1.0f, 1.0f, 1.0f }, 4.0f);
+    auto redLightMaterial = std::make_shared<Emissive>(glm::vec3{ 1.0f, 0.15f, 0.1f }, 3.5f);
 
-    auto material3 = std::make_shared<Metal>(glm::vec3{ 0.7f, 0.6f, 0.5f }, 0.0f);
-    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 4.0f, 1.0f, 0.0f }, 1.0f, material3));
+    // Create metal and Lambertian materials
+    auto metalMaterial = std::make_shared<Metal>(glm::vec3{ 0.9f, 0.9f, 0.9f }, 0.0f);
+    auto diffuseMaterial = std::make_shared<Lambertian>(glm::vec3{ 0.2f, 0.7f, 0.3f });
+    //auto groundMaterial = std::make_shared<Lambertian>(glm::vec3{ 0.5f, 0.5f, 0.5f });
 
+    // Add dielectric spheres
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -1.6f, -0.5f, -4.5f }, 1.0f, glassMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 1.6f, -0.7f, -3.8f }, 0.8f, tintedGlassMaterial));
+
+    // Add metal and diffuse spheres
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, -0.5f, -5.5f }, 1.0f, metalMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -2.8f, -0.8f, -6.5f }, 0.7f, diffuseMaterial));
+
+    // Add emissive light spheres
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 2.2f, -5.0f }, 1.0f, whiteLightMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2.6f, 0.5f, -5.0f }, 0.65f, redLightMaterial));
+
+    // Add Lambertian ground plane
+    scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0.0f, -1.5f, 0.0f }, glm::vec3{ 0.0f, 1.0f, 0.0f }, groundMaterial));
+
+    
     scene.Render(framebuffer, camera, SAMPLES);
     framebuffer.Update();
 

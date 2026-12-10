@@ -4,8 +4,6 @@
 
 class Material
 {
-
-
 public:
 	Material() = default;
 	Material(const glm::vec3& albedo) :
@@ -13,13 +11,15 @@ public:
 	{}
 	virtual ~Material() = default;
 
+	// Computes the scattered ray and attenuation color.
+	// Returns false if no scattered ray is generated.
 	virtual bool Scatter(const Ray& incident, const HitRecord& hit, glm::vec3& attenuation, Ray& scattered) const = 0;
 
 	const glm::vec3& GetAlbedo() const { return m_albedo; }
 	virtual glm::vec3 GetEmission() const { return glm::vec3{ 0, 0, 0 }; }
 
 protected:
-	glm::vec3 m_albedo{ 0, 0, 0 }; 
+	glm::vec3 m_albedo{ 0, 0, 0 }; // surface color
 };
 
 class Lambertian : public Material
@@ -51,7 +51,7 @@ class Dielectric : public Material
 public:
 	Dielectric(const glm::vec3& albedo, float refractiveIndex) :
 		Material{ albedo },
-		m_refractiveIndex{ refractiveIndex }
+		m_refractiveIndex{ glm::max(refractiveIndex, 1.0f) }
 	{}
 
 	bool Scatter(const Ray& incident, const HitRecord& hit, glm::vec3& attenuation, Ray& scattered) const override;
@@ -68,12 +68,17 @@ public:
 		m_intensity{ intensity }
 	{}
 
-	bool Scatter(const Ray& incident, const HitRecord& hit, glm::vec3& attenuation, Ray& scattered) const override
+	// Ray that hits an emissive material isn't scattered (gets absorbed).
+	bool Scatter(const Ray& incident, const HitRecord& hit,
+		glm::vec3& attenuation, Ray& scattered) const override
 	{
 		return false;
 	}
 
-	glm::vec3 GetEmission() const override { return m_albedo * m_intensity; }
+	glm::vec3 GetEmission() const override
+	{
+		return m_albedo * m_intensity;
+	}
 
 private:
 	float m_intensity{ 1.0f };
